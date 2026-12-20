@@ -1,0 +1,45 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>DX · Terrain</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#08121c;color:#eff7fa;font:14px system-ui;font-variant-numeric:tabular-nums}main{max-width:1190px;margin:auto;padding:20px}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{margin-bottom:20px}h1{font-size:23px;letter-spacing:-.7px;margin:0}b,.mint{color:#62ead1}small,p,label,summary{color:#a1bac9;font-size:13px;line-height:1.55}article{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}section{border:1px solid #253946;border-radius:18px;padding:20px;background:#0e1e2b;min-width:0}section:first-child{background:radial-gradient(#173844,#0b1b27 75%)}button,input,select{color:inherit;border:1px solid #345160;border-radius:8px;padding:8px 11px;background:#132a39;font:inherit;accent-color:#68ead0}button,select,summary{cursor:pointer}button:hover,button.on{background:#1c474c;color:#85ffe4;border-color:#5abfae}input{width:86px}input[type=range]{padding:0;width:100%;margin:13px 0}canvas{display:block;width:100%;touch-action:none;cursor:crosshair}#map{aspect-ratio:1;max-width:550px;margin:auto}#path,#sky{height:158px}strong{font-size:17px}h2{margin:0;font-size:32px;letter-spacing:-1px}nav{justify-content:flex-start;gap:6px;margin:8px 0 16px}nav button{padding:6px 10px;font-size:13px}.stats{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid #294454;padding:15px 0;margin:18px 0;gap:8px}.stats strong{display:block;font-size:clamp(17px,2vw,24px);margin-top:4px}.gold{color:#ffca71}aside{padding:12px 0 0}footer{margin-top:14px}details{margin:15px 0}#msg{padding:15px}#panel[hidden]{display:none}@media(max-width:850px){article{grid-template-columns:1fr}main{padding:10px}section{padding:14px}}
+.units{display:flex;border:1px solid #345160;border-radius:9px;overflow:hidden}.units button{border:none;border-radius:0;font-size:13px}.units button[aria-pressed=true]{background:#64ead2;color:#08202b;font-weight:650}#agl{width:94px}
+[hidden]{display:none!important}#setup input{display:block;width:100%;margin:5px 0 15px;font-size:16px;padding:12px}#setup ol{line-height:1.6;color:#cee2ee;padding-left:22px}#setup summary{font-weight:bold;color:#73dfcf}#build{background:#68ead0;color:#062027;font-weight:700;padding:12px 22px}button:disabled{opacity:.5;cursor:default}#progress{color:#ffca71}#siteName{overflow-wrap:anywhere}</style>
+<main><header><div><h1><b>DX</b> &nbsp; Terrain explorer</h1><small id=info hidden><span id=siteName></span> &nbsp; / &nbsp; Ground ≈ <span id=ground></span> ASL</small></div><div class=row><button id=editSite hidden>Station setup</button><div role=group aria-label="Display units" class=units><button id=imperial aria-pressed=true>Imperial</button><button id=metric aria-pressed=false>Metric</button></div><button id=save disabled>Export horizon CSV ↓</button></div></header>
+<section id=setup style="max-width:740px;margin:5vh auto;padding:clamp(18px,4vw,42px)">
+<small class=mint>STATION SETUP</small>
+<h2 style="margin:8px 0">Where is your antenna?</h2>
+<p>Use the base of the tower or mast for the most accurate local profile.</p>
+<form id=siteForm>
+<label>Station name or callsign · optional<input maxlength=32 id=stationName placeholder="Home station"></label>
+<label>Latitude, longitude · decimal degrees<input required id=coords autocomplete=off placeholder="37.7749, -122.4194"></label>
+<div id=gridPreview class=mint aria-live=polite></div>
+<details open><summary>How to get coordinates on your computer</summary>
+<ol><li>Open <b>maps.google.com</b> in your browser. Find your property and zoom in using Satellite view.</li>
+<li>Right-click or Control-click the antenna location. Click the two numbers at the top of the menu to copy them.</li>
+<li>Paste both numbers above with Ctrl+V on Windows or ⌘V on Mac. Latitude comes first. Keep the minus sign for south or west.</li></ol>
+</details>
+<p>First setup needs internet. Regional elevation tiles come from Mapzen on AWS. Tile requests reveal the approximate area. Your exact coordinates and station name stay on this computer. The last successful station opens offline.</p>
+<div class=row><button id=build>Build terrain</button><button hidden type=button id=forget title="Clears the saved station. Regional tiles remain cached.">Forget station</button><button type=button id=cancel hidden>Back to map</button></div>
+<p id=progress aria-live=polite></p>
+</form></section>
+<div id=panel hidden>
+<article><section><div class=row><strong>Terrain map</strong><select id=zoom aria-label="Map radius"><option value=5>5 km radius</option><option selected value=20>20 km radius</option><option value=60>60 km radius</option></select></div>
+<canvas id=map aria-label="Select bearing on terrain map"></canvas>
+<div class=row><small>Drag to aim · True north</small><small class=gold id=marker>● Horizon point</small></div></section>
+<section><div class=row><small>TRUE BEARING</small><label>Degrees <input id=deg type=number min=0 max=360 step=.125 value=90></label></div>
+<h2 id=heading></h2><input type=range id=aim aria-label="Bearing" min=0 max=359.875 step=.125 value=90>
+<nav id=targets><button data-b=335>NNW 335°</button><button data-b=90>East</button><button data-b=270>West</button><button data-b=0>North</button><button data-b=180>South</button></nav>
+<div class=row><label>Antenna height <input id=agl type=number min=0 max=1000 step=any value=35> <span id=unit>ft</span> AGL</label><select aria-label="Effective Earth radius" id=k><option value=1>Geometric Earth</option><option value=4>4/3 Earth</option></select></div>
+<nav id=presets><button>15 ft</button><button>35 ft</button><button>45 ft</button><button>55 ft</button><button>100 ft</button></nav>
+<div class=stats><div><small>Horizon angle</small><strong class=gold id=angle></strong></div><div><small>Distance</small><strong id=dist></strong></div><div><small>Terrain ASL</small><strong id=elev></strong></div></div>
+<div class=row><strong>Path profile</strong><select id=span aria-label="Path length"><option value=follow selected>Follow map</option><option value=0>Auto range</option><option value=5>5 km</option><option value=20>20 km</option><option value=60>60 km</option></select></div>
+<canvas id=path></canvas><small id=note></small><aside id=compare></aside></section></article>
+<footer><section><div class=row><strong>360° terrain horizon</strong><small>Click to aim &nbsp; · &nbsp; <span class=mint id=legend></span> &nbsp; / &nbsp; <span class=gold><span id=reference>55 ft</span> reference</span></small></div><canvas id=sky></canvas></section></footer>
+<details><summary>Model, sources and limitations</summary><p>Each calculation searches <span id=extent></span>, even when zoomed in. Follow map matches the profile to the map radius. Auto range zooms to the limiting ridge. Fixed distances stay independent of the map. The dashed line extends the same angle beyond the ridge. The gold point marks the terrain with the largest elevation angle from the antenna. Profile heights are relative to the antenna’s horizontal plane, with Earth curvature included and vertical scale exaggerated. AGL means above ground level. ASL means above sea level. A lower horizon can help low-angle paths. This is a geometric estimate only. Antenna patterns, diffraction, buildings, trees and ionospheric conditions are not modeled.</p><p>Mapzen Terrain Tiles on AWS, Terrarium format. Source resolution varies. Sampling intervals are not a measure of source resolution. Elevations below sea level are treated as sea level. Sampled every 0.125° from true north <span id=sampling></span>. Relief shading represents elevation and slope. Geometric mode uses a spherical Earth. The optional 4/3 radius is a simplified refraction scenario. Extra digits aid comparison and do not imply survey accuracy.</p></details><details><summary>Elevation credits</summary><p>Mapzen Terrain Tiles · registry.opendata.aws/terrain-tiles · github.com/tilezen/joerd/blob/master/docs/attribution.md</p>
+<p>ArcticDEM from DigitalGlobe imagery, NSF awards 1043681, 1559691 and 1542736. Australia © Commonwealth of Australia (Geoscience Australia) 2017. Austria © offene Daten Österreichs – Digitales Geländemodell Österreich. Canada contains information licensed under the Open Government Licence – Canada. European EU-DEM uses Copernicus data and information funded by the European Union. Global ETOPO1 from NOAA. Mexico INEGI, Continental relief 2016. New Zealand Copyright 2011 Crown copyright (c) Land Information New Zealand and the New Zealand Government (All rights reserved). Norway © Kartverket. UK © Environment Agency copyright and/or database right 2015. United States 3DEP, global GMTED2010 and SRTM courtesy of the U.S. Geological Survey.</p></details></div></main>
+<script>
+PLATFORM_HERE
+ENGINE_HERE
+DATA_HERE
+UI_HERE
+SETUP_HERE
+</script></html>

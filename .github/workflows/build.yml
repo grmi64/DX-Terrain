@@ -1,0 +1,74 @@
+name: Desktop builds
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python build.py
+      - run: node test.cjs
+      - if: runner.os == 'macOS'
+        run: |
+          bash mac.command
+          mkdir -p dist
+          ditto -ck --keepParent "DX Terrain.app" dist/DX-Terrain-macOS-Universal.zip
+      - uses: actions/setup-dotnet@v4
+        if: runner.os == 'Windows'
+        with:
+          dotnet-version: '10.0.x'
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          dotnet publish windows/DXTerrain.csproj -c Release -r win-x64 --self-contained true -o publish
+          if ($LASTEXITCODE) { throw "Publish failed" }
+          $test = Start-Process -FilePath .\publish\DXTerrain.exe -ArgumentList '--self-test' -Wait -PassThru
+          if ($test.ExitCode -ne 0) { throw "Package test failed" }
+          $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $compiler)) { choco install innosetup -y --no-progress }
+          & $compiler windows\setup.iss
+          if ($LASTEXITCODE) { throw "Installer failed" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dx-${{ runner.os }}
+          path: dist/*
+          if-no-files-found: error
+  release:
+    needs: desktop
+    if: github.event_name == 'push' && (startsWith(github.ref,'refs/tags/v') || (github.ref == 'refs/heads/main' && contains(github.event.head_commit.message,'[release 0.5.0]')))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - run: |
+          cd dist
+          test -s DX-Terrain-Windows-x64-Setup.exe
+          test -s DX-Terrain-macOS-Universal.zip
+          sha256sum *.exe *.zip > SHA256SUMS.txt
+          tag=v0.5.0
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then tag="$GITHUB_REF_NAME"; fi
+          gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "DX Terrain $tag · Windows and macOS" --notes-file ../RELEASE.md *.exe *.zip SHA256SUMS.txt
+        env:
+          GH_TOKEN: ${{ github.token }}
