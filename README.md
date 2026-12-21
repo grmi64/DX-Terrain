@@ -28,3 +28,17 @@ The HTML, CSS, terrain model, sampling, charting and station setup are shared. T
 * Windows x64 with .NET 10 SDK — run `dotnet publish windows/DXTerrain.csproj -c Release -r win-x64 --self-contained true -o publish`. Launch publish/DXTerrain.exe. Compile windows/setup.iss with Inno Setup 6 for the per-user installer.
 
 The generated HTML requires a native host. Do not open it directly in a browser. CI tests both platforms. To publish, update the version fields, workflow release marker and tag, and RELEASE.md. Push a commit with the matching marker (currently `[release 0.5.3]`) to main. Only the signing job requests OIDC access. It uses AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID, SIGNING_ACCOUNT and SIGNING_PROFILE repository variables. Publication requires a verified publisher and timestamp, matching installed binaries and a passing installed self-test. Local Inno builds are unsigned. See [release notes](RELEASE.md).
+
+## License and attribution
+
+Gregory Miller (NY6C) releases the original DX Terrain source files and build scripts in this repository, including the [v0.5.3 source](https://github.com/grmi64/DX-Terrain/tree/v0.5.3), under the [DX Terrain Public License 1.0](LICENSE.md). Third-party materials, terrain data, artwork, icons and logos remain subject to their own terms.
+
+Commercial and closed-source products may incorporate DX Terrain. When distributing covered code, provide the corresponding covered source, including modifications, under this license. Independently written files may remain proprietary. See sections 3 and 4 for the full requirements, including hosted services and products without a graphical interface.
+
+Display this acknowledgment in the About window or an accessible Credits section.
+
+> Terrain analysis powered by DX Terrain
+>
+> Developed by Gregory Miller, NY6C
+>
+> https://dxcaliber.com

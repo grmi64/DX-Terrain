@@ -19,6 +19,8 @@ dialog th{color:#80ead8;font-weight:550}
 dialog form{margin:14px 0 0;text-align:right}
 dialog button{background:#65efd2;color:#092331;font-weight:650;padding:7px 22px}
 .credit{text-align:center;font-size:12px;color:#829ba9;letter-spacing:.03em;margin:18px 0 2px}
+.credit summary{color:#73dfcf}
+.credit article{max-width:72ch;margin:auto;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text;letter-spacing:normal;line-height:1.6;color:#cee2ee;font-size:14px}
 </style>
 <main><header><div><h1><b>DX Caliber</b> Terrain explorer</h1><small id=info hidden><span id=siteName></span> &nbsp; / &nbsp; Ground ≈ <span id=ground></span> ASL</small></div><div class=row><button id=editSite hidden>Station setup</button><div role=group aria-label="Display units" class=units><button id=imperial aria-pressed=true>Imperial</button><button id=metric aria-pressed=false>Metric</button></div><button id=save disabled>Export horizon CSV ↓</button></div></header>
 <section id=setup style="max-width:740px;margin:5vh auto;padding:clamp(18px,4vw,42px)">
@@ -67,7 +69,14 @@ dialog button{background:#65efd2;color:#092331;font-weight:650;padding:7px 22px}
 <canvas id=path></canvas><small id=note></small><aside id=compare></aside></section></article>
 <footer><section><div class=row><strong>360° terrain horizon</strong><small>Click to aim &nbsp; · &nbsp; <span class=mint id=legend></span> &nbsp; / &nbsp; <span class=gold><span id=reference>55 ft</span> reference</span></small></div><canvas id=sky></canvas></section></footer>
 <details><summary>Model, sources and limitations</summary><p>Each calculation searches <span id=extent></span>, even when zoomed in. Follow map matches the profile to the map radius. Auto range zooms to the limiting ridge. Fixed distances stay independent of the map. The dashed line extends the same angle beyond the ridge. The gold point marks the terrain with the largest elevation angle from the antenna. Profile heights are relative to the antenna’s horizontal plane, with Earth curvature included and vertical scale exaggerated. AGL means above ground level. ASL means above sea level. A lower horizon can help low-angle paths. This is a geometric estimate only. Antenna patterns, diffraction, buildings, trees and ionospheric conditions are not modeled.</p><p>Mapzen Terrain Tiles on AWS, Terrarium format. Source resolution varies. Sampling intervals are not a measure of source resolution. Elevations below sea level are treated as sea level. Sampled every 0.125° from true north <span id=sampling></span>. Relief shading represents elevation and slope. Geometric mode uses a spherical Earth. The optional 4/3 radius is a simplified refraction scenario. Extra digits aid comparison and do not imply survey accuracy.</p></details><details><summary>Elevation credits</summary><p>Mapzen Terrain Tiles · registry.opendata.aws/terrain-tiles · github.com/tilezen/joerd/blob/master/docs/attribution.md</p>
-<p>ArcticDEM from DigitalGlobe imagery, NSF awards 1043681, 1559691 and 1542736. Australia © Commonwealth of Australia (Geoscience Australia) 2017. Austria © offene Daten Österreichs – Digitales Geländemodell Österreich. Canada contains information licensed under the Open Government Licence – Canada. European EU-DEM uses Copernicus data and information funded by the European Union. Global ETOPO1 from NOAA. Mexico INEGI, Continental relief 2016. New Zealand Copyright 2011 Crown copyright (c) Land Information New Zealand and the New Zealand Government (All rights reserved). Norway © Kartverket. UK © Environment Agency copyright and/or database right 2015. United States 3DEP, global GMTED2010 and SRTM courtesy of the U.S. Geological Survey.</p></details></div><footer class=credit>© 2026 NY6C</footer></main>
+<p>ArcticDEM from DigitalGlobe imagery, NSF awards 1043681, 1559691 and 1542736. Australia © Commonwealth of Australia (Geoscience Australia) 2017. Austria © offene Daten Österreichs – Digitales Geländemodell Österreich. Canada contains information licensed under the Open Government Licence – Canada. European EU-DEM uses Copernicus data and information funded by the European Union. Global ETOPO1 from NOAA. Mexico INEGI, Continental relief 2016. New Zealand Copyright 2011 Crown copyright (c) Land Information New Zealand and the New Zealand Government (All rights reserved). Norway © Kartverket. UK © Environment Agency copyright and/or database right 2015. United States 3DEP, global GMTED2010 and SRTM courtesy of the U.S. Geological Survey.</p></details></div><footer class=credit>© 2026 NY6C
+<details><summary>Credits and license</summary>
+<p>Terrain analysis powered by DX Terrain<br>Developed by Gregory Miller, NY6C<br>https://dxcaliber.com</p>
+<article>Source code
+SOURCE_URL_HERE
+
+LICENSE_HERE</article>
+</details></footer></main>
 <script>
 PLATFORM_HERE
 ENGINE_HERE

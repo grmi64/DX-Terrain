@@ -30,3 +30,7 @@ Promise.all([first,second]).then(a=>assert.deepEqual(a,['one','two']))
 
 const page=fs.readFileSync('DX-Terrain.html','utf8')
 for(const text of ['<b>DX Caliber</b> Terrain explorer','© 2026 NY6C','data-ft="75"','4/3 Earth — Standard refraction','id=earthHelp',' = antenna level'])assert(page.includes(text),text)
+
+assert(page.includes('Terrain analysis powered by DX Terrain<br>Developed by Gregory Miller, NY6C<br>https://dxcaliber.com'))
+assert(page.includes('DX Terrain Public License 1.0') && page.includes('## 8. Other terms'))
+assert(!page.includes('DRAFT FOR REVIEW') && !page.includes('SOURCE_URL_HERE'))
