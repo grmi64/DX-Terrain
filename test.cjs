@@ -27,3 +27,6 @@ const second=mock.window.handlers.cached.postMessage('10/1/3')
 reply({data:{id:requests[1].id,result:'two'}})
 reply({data:{id:requests[0].id,result:'one'}})
 Promise.all([first,second]).then(a=>assert.deepEqual(a,['one','two']))
+
+const page=fs.readFileSync('DX-Terrain.html','utf8')
+for(const text of ['<b>DX Caliber</b> Terrain explorer','© 2026 NY6C','data-ft="75"','4/3 Earth — Standard refraction','id=earthHelp',' = antenna level'])assert(page.includes(text),text)

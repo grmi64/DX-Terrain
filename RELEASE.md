@@ -1,3 +1,5 @@
+The new DX Caliber Terrain explorer heading appears in the same DX Terrain app. This update adds a 75 ft (22.86 m) preset, a dashed antenna-level reference and a ? button that compares geometric and standard refraction models for your path.
+
 A test build for amateur radio operators. Choose the download for your computer.
 
 * **Windows x64** — Run DX-Terrain-Windows-x64-Setup.exe. Requires Microsoft Edge WebView2 Runtime. The installer includes the .NET runtime.

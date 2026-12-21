@@ -15,9 +15,7 @@ function units(){
  put('unit',short());put('extent',range(60));put('reference',labelFt(55))
  put('sampling',metric?'at 10 m intervals from 20 m to 12 km, then 30 m to 60 km':'at about 33 ft intervals from 66 ft to 7.46 mi, then 98 ft to 37.28 mi')
  $('agl').max=height(1000);$('agl').value=height(h)
- for(const [i,btn] of Array.from($('presets').children).entries()){
-  btn.dataset.ft=[15,35,45,55,100][i];btn.textContent=labelFt(+btn.dataset.ft)
- }
+ for(const btn of $('presets').children)btn.textContent=labelFt(+btn.dataset.ft)
  for(const id of ['span','zoom'])for(const opt of $(id).options)if(+opt.value)opt.textContent=range(+opt.value)+(id==='zoom'?' radius':'')
 }
 function changeUnits(useMetric){
@@ -79,6 +77,7 @@ function charts(){
  for(let i=0;i<=4;i++)label(x(L*i/4),H-5,num(L*i/4000/(metric?1:1.609344))+(i===4?' '+long():''))
  const pts=Array.from(v,(m,i)=>[x(D[i]),y(m)])
  line([[57,y(lo)],...pts,[x(L),y(lo)]],'#225252',1,true);line(pts,mint,1.5)
+ c.setLineDash([3,4]);line([[57,y(0)],[w-26,y(0)]],'#e2edf5cf',1.3);c.setLineDash([])
  const tip=[x(end),y(end===p.range?p.curve[p.index]:end*slope)]
  line([[57,y(0)],tip],gold,1.8)
  if(p.range<L){
@@ -87,7 +86,7 @@ function charts(){
   c.setLineDash([])
  }
  if(end===p.range)dot(x(end),y(p.curve[p.index]),4,gold)
- put('note','Height relative to antenna ('+short()+') · '+(p.range<L?'Dashed line extends past the horizon':p.range===L?'Horizon at plot edge':'Horizon beyond plot'))
+ put('note','0 '+short()+' = antenna level · '+(p.range<L?'Dashed line extends past the horizon':p.range===L?'Horizon at plot edge':'Horizon beyond plot'))
  const a=canvas('sky'),X=i=>28+(a.w-46)*i/2880,top=Math.max(1,Math.ceil(Math.max(...all.map(q=>q.angle),...ref.map(q=>q.angle)))),bottom=Math.min(0,Math.floor(Math.min(...all.map(q=>q.angle),...ref.map(q=>q.angle)))),Y=t=>a.H-30-(a.H-50)*(t-bottom)/(top-bottom)
  for(let m=bottom;m<=top;m+=Math.ceil((top-bottom)/3)){a.label(12,Y(m)+3,m+'°');a.line([[28,Y(m)],[X(2880),Y(m)]],grid)}
  for(let i=0;i<=8;i++)a.label(X(i*360),a.H-6,'N NE E SE S SW W NW N'.split(' ')[i])
@@ -123,6 +122,18 @@ $('span').onchange=()=>{
  draw()
 }
 $('k').onchange=solve
+$('help').onclick=()=>{
+ const km=+$('zoom').value
+ put('pathInfo',b.toFixed(3)+'° true · '+labelFt(h)+' AGL · Full '+range(60)+' search')
+ for(const [key,factor] of [['geo',1],['radio',4/3]]){
+  const peak=model.solve(h*.3048,factor).profile(b,false)
+  put(key+'Angle',peak.angle.toFixed(3)+'°')
+  put(key+'Range',range(peak.range/1000))
+ }
+ const drop=(km*1000)**2/(2*6371008.8)/(metric?1:.3048)
+ put('dropInfo','At the map edge ('+range(km)+'), curvature alone accounts for about '+num(drop,1)+' '+short()+' of drop with geometric Earth and '+num(drop*.75,1)+' '+short()+' with 4/3 Earth. Terrain elevation stays the same.')
+ $('earthHelp').showModal()
+}
 for(let id of ['map','sky']){
  const el=$(id)
  function move(e){const rect=el.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top
