@@ -2,7 +2,6 @@ name: Desktop builds
 on:
   push:
     branches: [main]
-    tags: ['v*']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -16,7 +15,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -41,34 +40,96 @@ jobs:
           if ($LASTEXITCODE) { throw "Publish failed" }
           $test = Start-Process -FilePath .\publish\DXTerrain.exe -ArgumentList '--self-test' -Wait -PassThru
           if ($test.ExitCode -ne 0) { throw "Package test failed" }
-          $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-          if (!(Test-Path $compiler)) { choco install innosetup -y --no-progress }
-          & $compiler windows\setup.iss
-          if ($LASTEXITCODE) { throw "Installer failed" }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: runner.os == 'Windows' && github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release 0.5.2]')
         with:
-          name: dx-${{ runner.os }}
+          name: windows-payload
+          path: publish/
+          retention-days: 1
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: runner.os == 'macOS'
+        with:
+          name: dx-macOS
           path: dist/*
           if-no-files-found: error
-  release:
+  sign:
     needs: desktop
-    if: github.event_name == 'push' && (startsWith(github.ref,'refs/tags/v') || (github.ref == 'refs/heads/main' && contains(github.event.head_commit.message,'[release 0.5.1]')))
+    if: github.repository == 'grmi64/DX-Terrain' && github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release 0.5.2]')
+    runs-on: windows-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: windows-payload
+          path: publish
+      - name: Authenticate with Azure using GitHub OIDC
+        uses: Azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Sign Windows application
+        uses: Azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2
+        with:
+          endpoint: https://wus2.codesigning.azure.net/
+          signing-account-name: ${{ vars.SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ vars.SIGNING_PROFILE }}
+          files: |
+            ${{ github.workspace }}\publish\DXTerrain.exe
+            ${{ github.workspace }}\publish\DXTerrain.dll
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+      - name: Verify app signatures and build installer
+        shell: pwsh
+        run: |
+          ./windows/verify.ps1 -Folder publish
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" windows\setup.iss
+          if ($LASTEXITCODE) { throw "Installer failed" }
+      - name: Sign Windows installer
+        uses: Azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2
+        with:
+          endpoint: https://wus2.codesigning.azure.net/
+          signing-account-name: ${{ vars.SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ vars.SIGNING_PROFILE }}
+          files: |
+            ${{ github.workspace }}\dist\DX-Terrain-Windows-x64-Setup.exe
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+      - name: Verify installer, install and test signed files
+        shell: pwsh
+        run: ./windows/verify.ps1 -Install
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: dx-Windows
+          path: dist/DX-Terrain-Windows-x64-Setup.exe
+          if-no-files-found: error
+  release:
+    needs: sign
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           path: dist
+          pattern: dx-*
           merge-multiple: true
       - run: |
           cd dist
           test -s DX-Terrain-Windows-x64-Setup.exe
           test -s DX-Terrain-macOS-Universal.zip
           sha256sum *.exe *.zip > SHA256SUMS.txt
-          tag=v0.5.1
-          if [[ "$GITHUB_REF_TYPE" == tag ]]; then tag="$GITHUB_REF_NAME"; fi
+          tag=v0.5.2
           gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "DX Terrain $tag · Windows and macOS" --notes-file ../RELEASE.md *.exe *.zip SHA256SUMS.txt
         env:
           GH_TOKEN: ${{ github.token }}

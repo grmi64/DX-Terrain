@@ -1,6 +1,6 @@
 [Setup]
 AppName=DX Terrain
-AppVersion=0.5.1
+AppVersion=0.5.2
 AppId=DXTerrain
 DefaultDirName={localappdata}\Programs\DX Terrain
 PrivilegesRequired=lowest

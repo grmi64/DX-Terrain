@@ -1,0 +1,33 @@
+[CmdletBinding(DefaultParameterSetName='Folder')]
+param(
+    [Parameter(Mandatory, ParameterSetName='Folder')][string]$Folder,
+    [Parameter(Mandatory, ParameterSetName='Install')][switch]$Install
+)
+$ErrorActionPreference = 'Stop'
+function Assert-DXSignature([string]$Path) {
+    $sig = Get-AuthenticodeSignature -LiteralPath $Path
+    if ($sig.Status -ne 'Valid' -or !$sig.TimeStamperCertificate -or
+        $sig.SignerCertificate.GetNameInfo('SimpleName', $false) -cne 'Gregory Miller') {
+        throw "Invalid signature, publisher or timestamp for $Path ($($sig.Status))"
+    }
+    Write-Host "Verified Gregory Miller signature and timestamp on $Path"
+}
+if ($Install) {
+    $setup = 'dist\DX-Terrain-Windows-x64-Setup.exe'
+    Assert-DXSignature $setup
+    $Folder = Join-Path $env:RUNNER_TEMP 'DXTerrainTest'
+    $process = Start-Process -FilePath $setup -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$Folder`"" -Wait -PassThru
+    if ($process.ExitCode -ne 0) { throw "Installation failed ($($process.ExitCode))" }
+}
+foreach ($file in 'DXTerrain.exe','DXTerrain.dll') {
+    $path = Join-Path $Folder $file
+    Assert-DXSignature $path
+    if ($Install -and (Get-FileHash $path).Hash -ne (Get-FileHash "publish\$file").Hash) {
+        throw "Installed file differs from signed payload ($file)"
+    }
+}
+if ($Install) {
+    $test = Start-Process -FilePath (Join-Path $Folder 'DXTerrain.exe') -ArgumentList '--self-test' -Wait -PassThru
+    if ($test.ExitCode -ne 0) { throw 'Installed package self-test failed' }
+    Write-Host 'Installed application self-test passed'
+}
