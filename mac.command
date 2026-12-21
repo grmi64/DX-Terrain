@@ -9,7 +9,7 @@ python3 - <<'PY'
 from pathlib import Path
 import plistlib
 d=Path("DX Terrain.app/Contents")
-(d/'Info.plist').write_bytes(plistlib.dumps(dict(CFBundleDisplayName="DX Terrain",CFBundleName="DX Terrain",CFBundleExecutable="Terrain",CFBundleIdentifier="com.ny6c.dxterrain",CFBundleIconFile="Terrain.icns",CFBundleShortVersionString="0.5.2",CFBundleVersion="7",CFBundlePackageType="APPL",LSMinimumSystemVersion="13.0",NSHighResolutionCapable=True,NSPrincipalClass="NSApplication")))
+(d/'Info.plist').write_bytes(plistlib.dumps(dict(CFBundleDisplayName="DX Terrain",CFBundleName="DX Terrain",CFBundleExecutable="Terrain",CFBundleIdentifier="com.ny6c.dxterrain",CFBundleIconFile="Terrain.icns",CFBundleShortVersionString="0.5.3",CFBundleVersion="8",CFBundlePackageType="APPL",LSMinimumSystemVersion="13.0",NSHighResolutionCapable=True,NSPrincipalClass="NSApplication")))
 s=Path("DX-Terrain.html").read_text()
 (d/'Resources/terrain.html').write_text(s)
 PY

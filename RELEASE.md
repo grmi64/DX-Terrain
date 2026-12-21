@@ -1,4 +1,6 @@
-DX Terrain 0.5.2 adds timestamped Windows signatures for the installer, application and application DLL. Check for Gregory Miller as the verified publisher.
+DX Terrain 0.5.3 adds a **Launch DX Terrain** checkbox to the Windows installer. Leave it checked to open the app when you click **Finish**, or clear it to launch later. Silent installations skip this step.
+
+The Windows installer, application and application DLL are signed and timestamped. Check for Gregory Miller as the verified publisher.
 
 A test build for amateur radio operators. Choose the download for your computer.
 

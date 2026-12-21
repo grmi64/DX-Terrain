@@ -16,8 +16,14 @@ if ($Install) {
     $setup = 'dist\DX-Terrain-Windows-x64-Setup.exe'
     Assert-DXSignature $setup
     $Folder = Join-Path $env:RUNNER_TEMP 'DXTerrainTest'
-    $process = Start-Process -FilePath $setup -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$Folder`"" -Wait -PassThru
+    $log = Join-Path $env:RUNNER_TEMP 'DXTerrainSetup.log'
+    $process = Start-Process -FilePath $setup -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=`"$log`" /DIR=`"$Folder`"" -Wait -PassThru
     if ($process.ExitCode -ne 0) { throw "Installation failed ($($process.ExitCode))" }
+    if (!(Test-Path $log) -or (Select-String -Path $log -SimpleMatch 'Running [Run] section entry' -Quiet) -or
+        (Get-Process -Name DXTerrain -ErrorAction SilentlyContinue)) {
+        throw 'Could not verify silent installation without launching DX Terrain'
+    }
+    Write-Host 'Silent installation skipped application launch'
 }
 foreach ($file in 'DXTerrain.exe','DXTerrain.dll') {
     $path = Join-Path $Folder $file

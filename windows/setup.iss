@@ -1,6 +1,6 @@
 [Setup]
 AppName=DX Terrain
-AppVersion=0.5.2
+AppVersion=0.5.3
 AppId=DXTerrain
 DefaultDirName={localappdata}\Programs\DX Terrain
 PrivilegesRequired=lowest
@@ -16,3 +16,6 @@ SolidCompression=yes
 Source: "..\publish\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 [Icons]
 Name: "{userprograms}\DX Terrain"; Filename: "{app}\DXTerrain.exe"
+
+[Run]
+Filename: "{app}\DXTerrain.exe"; WorkingDir: "{app}"; Description: "Launch DX Terrain"; Flags: postinstall nowait skipifsilent
