@@ -1,13 +1,14 @@
-DX Terrain 0.5.3 adds a **Launch DX Terrain** checkbox to the Windows installer. Leave it checked to open the app when you click **Finish**, or clear it to launch later. Silent installations skip this step.
+DX Terrain 0.5.4 adds **Credits and license** at the bottom of the window. Open it to read the full [DX Terrain Public License 1.0](https://github.com/grmi64/DX-Terrain/blob/v0.5.4/LICENSE.md) offline and find the [matching source code](https://github.com/grmi64/DX-Terrain/archive/refs/tags/v0.5.4.zip).
 
-The Windows installer, application and application DLL are signed and timestamped. Check for Gregory Miller as the verified publisher.
+### Windows x64
 
-A test build for amateur radio operators. Choose the download for your computer.
+[Download the signed Windows installer](https://github.com/grmi64/DX-Terrain/releases/download/v0.5.4/DX-Terrain-Windows-x64-Setup.exe). Check for **Gregory Miller** as the verified publisher. The installer includes .NET and requires Microsoft Edge WebView2 Runtime. Leave **Launch DX Terrain** checked to open the app after setup. The Windows checksum is in SHA256SUMS.txt.
 
-* **Windows x64** — Run DX-Terrain-Windows-x64-Setup.exe. Requires Microsoft Edge WebView2 Runtime. The installer includes the .NET runtime.
-* **macOS 13+** — Extract DX-Terrain-macOS-Universal.zip and drag DX Terrain into Applications. Supports Intel and Apple Silicon.
+### macOS 13+ · Intel and Apple Silicon
 
-These are development builds. The Mac app is ad hoc signed without Apple notarization. Your OS may block launch. SHA256SUMS.txt lists both download checksums.
+The Mac downloads will appear here after Apple notarization and verification.
+
+### Getting started
 
 On first launch, paste latitude and longitude in decimal degrees. Check your grid, then choose Build terrain while online. Regional tiles are saved locally for offline use.
 

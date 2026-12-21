@@ -32,7 +32,15 @@ foreach ($file in 'DXTerrain.exe','DXTerrain.dll') {
         throw "Installed file differs from signed payload ($file)"
     }
 }
+$page = Join-Path $Folder 'www/index.html'
+$html = Get-Content -LiteralPath $page -Raw -Encoding utf8
+foreach ($text in 'Credits and license','Developed by Gregory Miller, NY6C','DX Terrain Public License 1.0',"/archive/$env:GITHUB_SHA.zip") {
+    if (!$html.Contains($text)) { throw "Missing in $page - $text" }
+}
 if ($Install) {
+    if ((Get-FileHash $page).Hash -ne (Get-FileHash 'publish/www/index.html').Hash) {
+        throw 'Installed HTML differs from the tested build'
+    }
     $test = Start-Process -FilePath (Join-Path $Folder 'DXTerrain.exe') -ArgumentList '--self-test' -Wait -PassThru
     if ($test.ExitCode -ne 0) { throw 'Installed package self-test failed' }
     Write-Host 'Installed application self-test passed'
