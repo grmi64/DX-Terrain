@@ -7,12 +7,10 @@ on:
 permissions:
   contents: read
 jobs:
-  desktop:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+  macos:
+    # Release builds run locally with Developer ID and Apple notarization.
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[release 0.5.4]')
+    runs-on: macos-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -24,30 +22,40 @@ jobs:
           python-version: '3.12'
       - run: python build.py
       - run: node test.cjs
-      - if: runner.os == 'macOS'
-        run: |
+      - run: |
           bash mac.command
           cmp DX-Terrain.html "DX Terrain.app/Contents/Resources/terrain.html"
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python build.py
+      - run: node test.cjs
       - uses: actions/setup-dotnet@v4
-        if: runner.os == 'Windows'
         with:
           dotnet-version: '10.0.x'
-      - if: runner.os == 'Windows'
-        shell: pwsh
+      - shell: pwsh
         run: |
           dotnet publish windows/DXTerrain.csproj -c Release -r win-x64 --self-contained true -o publish
           if ($LASTEXITCODE) { throw "Publish failed" }
           $test = Start-Process -FilePath .\publish\DXTerrain.exe -ArgumentList '--self-test' -Wait -PassThru
           if ($test.ExitCode -ne 0) { throw "Package test failed" }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: runner.os == 'Windows' && github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release 0.5.4]')
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release 0.5.4]')
         with:
           name: windows-payload
           path: publish/
           retention-days: 1
           if-no-files-found: error
   sign:
-    needs: desktop
+    needs: windows
     if: github.repository == 'grmi64/DX-Terrain' && github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release 0.5.4]')
     runs-on: windows-latest
     timeout-minutes: 20
