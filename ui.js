@@ -8,6 +8,10 @@ const num=(x,n=2)=>Number(x.toFixed(n))
 const height=ft=>num(metric?ft*.3048:ft,4)
 const labelFt=ft=>height(ft)+' '+short()
 const range=km=>num(metric?km:km/1.609344)+' '+long()
+// Keep the original selector keys so saved profile choices survive unit changes.
+const milesByPreset={5:3,20:12,60:37}
+const presetKm=key=>metric?Number(key):milesByPreset[key]*1.609344
+const mapKm=()=>presetKm($('zoom').value)
 function units(){
  $('imperial').setAttribute('aria-pressed',String(!metric))
  $('metric').setAttribute('aria-pressed',String(metric))
@@ -16,7 +20,7 @@ function units(){
  put('sampling',metric?'at 10 m intervals from 20 m to 12 km, then 30 m to 60 km':'at about 33 ft intervals from 66 ft to 7.46 mi, then 98 ft to 37.28 mi')
  $('agl').max=height(1000);$('agl').value=height(h)
  for(const btn of $('presets').children)btn.textContent=labelFt(+btn.dataset.ft)
- for(const id of ['span','zoom'])for(const opt of $(id).options)if(+opt.value)opt.textContent=range(+opt.value)+(id==='zoom'?' radius':'')
+ for(const id of ['span','zoom'])for(const opt of $(id).options)if(+opt.value)opt.textContent=range(presetKm(opt.value))+(id==='zoom'?' radius':'')
 }
 function changeUnits(useMetric){
  metric=useMetric
@@ -41,7 +45,8 @@ function canvas(id){
  return {c,w,H,line,dot,label}
 }
 function mapView(){
- const {c,w,H,line,dot,label}=canvas('map'),r=w*.437,z=+$('zoom').value,img=z===60?farMap:nearMap,u=r*(z===5?4:1)
+ const {c,w,H,line,dot,label}=canvas('map'),r=w*.437,z=mapKm()
+ const img=z>20?farMap:nearMap,u=r*(z>20?60:20)/z
  c.translate(w/2,H/2);c.save();c.beginPath();c.arc(0,0,r,0,7);c.clip();c.drawImage(img,-u,-u,2*u,2*u);c.restore()
  const xy=(a,d)=>[Math.sin(a*rad)*d,-Math.cos(a*rad)*d]
  for(let i=1;i<=4;i++){
@@ -65,8 +70,9 @@ function restoreProfileMode(){
 }
 function profileLength(){
  const mode=$('span').value
- if(mode==='follow')return +$('zoom').value*1000
- return (+mode||[5,10,20,40,60].find(x=>x*1000>=p.range*1.15)||60)*1000
+ if(mode==='follow')return mapKm()*1000
+ if(+mode)return presetKm(mode)*1000
+ return ([5,10,20,40,60].find(x=>x*1000>=p.range*1.15)||60)*1000
 }
 function charts(){
  const {w,H,c,line,label,dot}=canvas('path'),D=model.distance,L=profileLength()
@@ -123,7 +129,7 @@ $('span').onchange=()=>{
 }
 $('k').onchange=solve
 $('help').onclick=()=>{
- const km=+$('zoom').value
+ const km=mapKm()
  put('pathInfo',b.toFixed(3)+'° true · '+labelFt(h)+' AGL · Full '+range(60)+' search')
  for(const [key,factor] of [['geo',1],['radio',4/3]]){
   const peak=model.solve(h*.3048,factor).profile(b,false)

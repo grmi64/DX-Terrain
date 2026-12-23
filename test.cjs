@@ -34,3 +34,30 @@ for(const text of ['<b>DX Caliber</b> Terrain explorer','© 2026 NY6C','data-ft=
 assert(page.includes('Terrain analysis powered by DX Terrain<br>Developed by Gregory Miller, NY6C<br>https://dxcaliber.com'))
 assert(page.includes('DX Terrain Public License 1.0') && page.includes('## 8. Other terms'))
 assert(!page.includes('DRAFT FOR REVIEW') && !page.includes('SOURCE_URL_HERE'))
+
+const controls={}
+const control=id=>controls[id]??={children:[],setAttribute(){}}
+for(const id of ['span','zoom'])control(id).options=['5','20','60'].map(value=>({value}))
+const view=vm.runInNewContext(fs.readFileSync('ui.js','utf8')+`
+model={ground:0};p={range:59990}
+;({mapKm,profileLength,configure(m){metric=m;units()}})`,{document:{getElementById:control},window:{}})
+for(const metric of [false,true,false]){
+ view.configure(metric)
+ for(const [i,key] of ['5','20','60'].entries()){
+  const length=metric?Number(key)*1000:[3,12,37][i]*1609.344
+  const label=metric?key+' km':[3,12,37][i]+' mi'
+  assert.equal(controls.zoom.options[i].textContent,label+' radius')
+  assert.equal(controls.span.options[i].textContent,label)
+  controls.zoom.value=key
+  controls.span.value='follow'
+  assert(Math.abs(view.mapKm()*1000-length)<1e-7)
+  assert(Math.abs(view.profileLength()-length)<1e-7)
+  controls.span.value=key
+  controls.zoom.value=key==='5'?'60':'5'
+  assert(Math.abs(view.profileLength()-length)<1e-7)
+  controls.span.value='0'
+  assert.equal(view.profileLength(),60000)
+ }
+}
+console.log('PASS whole-mile and metric radii, fixed paths, follow and auto')
+
