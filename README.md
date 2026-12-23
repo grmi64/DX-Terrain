@@ -27,7 +27,7 @@ The HTML, CSS, terrain model, sampling, charting and station setup are shared. T
 * macOS with Xcode command line tools — run `bash mac.command` to build a universal app.
 * Windows x64 with .NET 10 SDK — run `dotnet publish windows/DXTerrain.csproj -c Release -r win-x64 --self-contained true -o publish`. Launch publish/DXTerrain.exe. Compile windows/setup.iss with Inno Setup 6 for the per-user installer.
 
-The generated HTML requires a native host. Do not open it directly in a browser. CI tests both platforms. To publish, update the version fields, workflow release marker and tag, and RELEASE.md. Push a commit with the matching marker (currently `[release 0.5.4]`) to main. Only the signing job requests OIDC access. It uses AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID, SIGNING_ACCOUNT and SIGNING_PROFILE repository variables. Publication requires a verified publisher and timestamp, matching installed binaries and a passing installed self-test. Local Inno builds are unsigned. See [release notes](RELEASE.md).
+The generated HTML requires a native host. Do not open it directly in a browser. CI tests both platforms. To publish, update the version fields, workflow release marker and tag, and RELEASE.md. Push a commit with the matching marker (currently `[release 0.5.5]`) to main. Only the signing job requests OIDC access. It uses AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID, SIGNING_ACCOUNT and SIGNING_PROFILE repository variables. Publication requires a verified publisher and timestamp, matching installed binaries and a passing installed self-test. Local Inno builds are unsigned. See [release notes](RELEASE.md).
 
 ## License and attribution
 

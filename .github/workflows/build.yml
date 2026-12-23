@@ -9,7 +9,7 @@ permissions:
 jobs:
   macos:
     # Release builds run locally with Developer ID and Apple notarization.
-    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[release 0.5.4]')
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[release 0.5.5]')
     runs-on: macos-latest
     timeout-minutes: 20
     steps:
@@ -48,7 +48,7 @@ jobs:
           $test = Start-Process -FilePath .\publish\DXTerrain.exe -ArgumentList '--self-test' -Wait -PassThru
           if ($test.ExitCode -ne 0) { throw "Package test failed" }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release 0.5.4]')
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release 0.5.5]')
         with:
           name: windows-payload
           path: publish/
@@ -56,7 +56,7 @@ jobs:
           if-no-files-found: error
   sign:
     needs: windows
-    if: github.repository == 'grmi64/DX-Terrain' && github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release 0.5.4]')
+    if: github.repository == 'grmi64/DX-Terrain' && github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release 0.5.5]')
     runs-on: windows-latest
     timeout-minutes: 20
     permissions:
@@ -128,7 +128,7 @@ jobs:
           cd dist
           test -s DX-Terrain-Windows-x64-Setup.exe
           sha256sum *.exe > SHA256SUMS.txt
-          tag=v0.5.4
+          tag=v0.5.5
           gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "DX Terrain $tag · Windows and macOS" --notes-file ../RELEASE.md *.exe SHA256SUMS.txt
           gh release download "$tag" --pattern '*.exe' --pattern SHA256SUMS.txt --dir verify
           cmp SHA256SUMS.txt verify/SHA256SUMS.txt
